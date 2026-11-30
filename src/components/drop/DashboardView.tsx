@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, Bookmark, Heart, Loader2, MapPin, MessageSquare, Music, Share2, Sparkles, Star, Target, TrendingUp, UserPlus, Users } from "lucide-react";
+import { Activity, Bookmark, Eye, Heart, Loader2, MapPin, MessageSquare, Music, Share2, Sparkles, Star, Target, TrendingUp, UserPlus, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getRanking } from "@/lib/drop.functions";
@@ -108,6 +108,7 @@ function AllDrops({ drops, onPick, demo }: { drops: DropInfo[]; onPick: (id: str
 
   return (
     <>
+      <Visits demo={demo} />
       <section className="grid grid-cols-3 gap-2">
         <Kpi icon={Users} label="Participaciones" value={n(total.participants)} />
         <Kpi icon={Target} label="Misiones hechas" value={big(total.completions)} />
@@ -255,6 +256,57 @@ function DropDetail({ drop, demo }: { drop: DropInfo; demo: boolean }) {
 
       {partial && <PartialNote />}
     </>
+  );
+}
+
+type VisitStats = { today: number; week: number; month: number; total: number; views_30d: number; users_30d: number; guests_30d: number; daily: { day: string; visitors: number }[] };
+
+function demoVisits(): VisitStats {
+  const base = [38, 41, 35, 52, 61, 47, 44, 58, 66, 71, 63, 80, 92, 87];
+  const today = new Date();
+  const daily = base.map((v, i) => { const d = new Date(today); d.setDate(d.getDate() - (13 - i)); return { day: d.toISOString().slice(0, 10), visitors: v }; });
+  return { today: 87, week: 412, month: 1240, total: 2315, views_30d: 9870, users_30d: 760, guests_30d: 480, daily };
+}
+
+/** Cuánta gente entra a la app: visitantes únicos (con y sin cuenta). */
+function Visits({ demo }: { demo: boolean }) {
+  const [v, setV] = useState<VisitStats | null>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (demo) { setV(demoVisits()); return; }
+    let alive = true;
+    void rpc("drop_admin_visits").then(({ data, error }) => {
+      if (!alive) return;
+      if (error || !data) { setMissing(true); return; }
+      setV(data as VisitStats);
+    });
+    return () => { alive = false; };
+  }, [demo]);
+
+  if (missing) return <p className="rounded-xl border border-border bg-card/50 p-3 text-[11px] text-muted-foreground">Visitas a la app: falta instalar el contador en la base (visitas.sql) para empezar a contar.</p>;
+  if (!v) return <Loading />;
+  const max = Math.max(1, ...v.daily.map((d) => d.visitors));
+  return (
+    <Card icon={Eye} title="Visitas a la app">
+      <div className="grid grid-cols-3 gap-2">
+        <div><p className="text-xl font-black tabular-nums leading-tight">{n(v.today)}</p><p className="text-[11px] text-muted-foreground">hoy</p></div>
+        <div><p className="text-xl font-black tabular-nums leading-tight">{n(v.week)}</p><p className="text-[11px] text-muted-foreground">últimos 7 días</p></div>
+        <div><p className="text-xl font-black tabular-nums leading-tight">{n(v.month)}</p><p className="text-[11px] text-muted-foreground">últimos 30 días</p></div>
+      </div>
+      <div className="mt-4 flex h-24 items-end gap-1">
+        {v.daily.map((d) => (
+          <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end" title={`${new Date(d.day + "T12:00:00").toLocaleDateString("es-AR")}: ${d.visitors} personas`}>
+            <div className="w-full rounded-t" style={{ height: `${Math.max(3, (d.visitors / max) * 100)}%`, backgroundImage: "var(--gradient-drop)", opacity: d.visitors ? 1 : 0.25 }} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>{v.daily[0] ? new Date(v.daily[0].day + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "short" }) : ""}</span><span>personas por día</span><span>hoy</span>
+      </div>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        En 30 días: {n(v.users_30d)} con cuenta · {n(v.guests_30d)} sin cuenta · {n(v.views_30d)} pantallas vistas · {n(v.total)} personas desde que empezó el contador.
+      </p>
+    </Card>
   );
 }
 

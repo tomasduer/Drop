@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/components/drop/AuthProvider";
 import { MusicPlayerProvider } from "@/components/drop/MusicPlayer";
+import { useVisitTracker } from "@/lib/visits";
 
 function NotFoundComponent() {
   return (
@@ -125,6 +126,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useVisitTracker();
 
   return (
     <QueryClientProvider client={queryClient}>

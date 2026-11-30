@@ -1,1 +1,0 @@
-import{j as o}from"./index-BnNfsXHy.js";import{W as m}from"./WelcomeView-BJUg0SG2.js";import"./button-D1eH8ckE.js";import"./index-D6QSuBvy.js";import"./drop-logo-negativo-BgkkeCk8.js";import"./disc-3-DOYVxpSB.js";import"./arrow-right-BjQ03g2B.js";function c(){return o.jsx(m,{})}export{c as component};

@@ -100,6 +100,28 @@ export const getGenreCatalog = createServerFn({ method: 'POST' })
     };
   });
 
+// Tapas de las reseñas de ejemplo: busca cada álbum, canción o artista en Deezer y devuelve
+// la imagen del primer resultado de ese artista (las reseñas de ejemplo no guardan imágenes).
+const coverItem = z.object({ key: z.string().max(60), type: z.enum(['album', 'track', 'artist']), q: z.string().trim().min(2).max(100), artist: z.string().trim().max(60) });
+export const getReviewCovers = createServerFn({ method: 'POST' })
+  .inputValidator((input: unknown) => z.object({ items: z.array(coverItem).max(60) }).parse(input))
+  .handler(async ({ data }): Promise<Record<string, string>> => {
+    const pick = async (it: z.infer<typeof coverItem>): Promise<string | null> => {
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      const list: any[] = (await get(`/search/${it.type}?q=${encodeURIComponent(it.q)}&limit=10`)).data ?? [];
+      const byArtist = (x: any) => norm(it.type === 'artist' ? x.name ?? '' : x.artist?.name ?? '').includes(norm(it.artist)) || norm(it.artist).includes(norm(it.type === 'artist' ? x.name ?? '' : x.artist?.name ?? ''));
+      const hit = list.find(byArtist) ?? (it.type === 'artist' ? null : list[0]);
+      if (!hit) return null;
+      if (it.type === 'artist') return hit.picture_xl ?? hit.picture_big ?? null;
+      if (it.type === 'album') return hit.cover_xl ?? hit.cover_big ?? null;
+      return hit.album?.cover_xl ?? hit.album?.cover_big ?? null;
+      /* eslint-enable @typescript-eslint/no-explicit-any */
+    };
+    const out: Record<string, string> = {};
+    await Promise.all(data.items.map(async (it) => { const url = await safe(pick(it), null); if (url) out[it.key] = url; }));
+    return out;
+  });
+
 // Agenda de shows de Ticketmaster (Discovery API). Necesita el secreto TICKETMASTER_API_KEY en Cloudflare.
 export type ExternalShow = { id: string; title: string; artist: string; event_date: string | null; city: string; venue: string; image_url: string | null; url: string; /** true si `url` es una ticketera oficial; false si es solo información. */ official?: boolean; lat?: number; lng?: number; /** Ciudad buscada cuando el show vino de "recitales en <ciudad>". */ area?: string };
 export const DEFAULT_SHOW_ARTISTS = ['Ricardo Arjona', 'Airbag', 'Dillom', 'LALI', 'Adéla', 'María Becerra', 'TINI'];

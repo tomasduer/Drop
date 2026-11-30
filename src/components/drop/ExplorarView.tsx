@@ -39,6 +39,7 @@ import { NewReviewDialog, type ReviewKind } from "./NewReviewDialog";
 import { ReviewViewer, REVIEW_TYPE_LABEL } from "./ReviewViewer";
 import { useLocalReviews } from "@/lib/local-reviews";
 import { DEMO_REVIEWS } from "@/lib/demo-reviews";
+import { useCatalogReviews } from "@/lib/demo-covers";
 import type { ShowEvent } from "@/lib/explore-data";
 
 const SHOW_IMAGES: Record<string, string> = { LALI: fanLali.url, "María Becerra": fanMaria.url, Dillom: dillomCover.url, Airbag: airbagBanda, "Ricardo Arjona": arjonaCover };
@@ -101,6 +102,7 @@ export function ExplorarView({ section = "drops" }: { section?: "drops" | "resen
   const [writing, setWriting] = useState<{ kind: ReviewKind; show?: ShowEvent } | null>(null);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("todas");
   const localReviews = useLocalReviews();
+  const catalogReviews = useCatalogReviews();
   const [savingDrop, setSavingDrop] = useState<string | null>(null);
   // Diagnóstico de fuentes de shows: abrir /resenas?diag=shows
   const fetchDiag = useServerFn(getShowsDiag);
@@ -141,8 +143,9 @@ export function ExplorarView({ section = "drops" }: { section?: "drops" | "resen
     const merged = [...localReviews, ...data.reviews].filter((r) => { const k = reviewKey(r); if (seen.has(k)) return false; seen.add(k); return true; });
     // Ejemplos de canciones y shows mientras la comunidad no publique de ese tipo.
     const demos = DEMO_REVIEWS.filter((d) => !data.reviews.some((r) => r.subject_type === d.subject_type));
-    return [...merged, ...demos].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  }, [localReviews, data.reviews]);
+    // Más reseñas de ejemplo de artistas de todo tipo, siempre visibles.
+    return [...merged, ...demos, ...catalogReviews].sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
+  }, [localReviews, data.reviews, catalogReviews]);
   const visibleReviews = allReviews
     .filter((r) => reviewFilter === "todas" || r.subject_type === reviewFilter)
     .filter((r) => match(r.subject_title, r.subject_artist, r.author_name, r.text, r.extras?.venue));

@@ -17,6 +17,7 @@ import { Route as BienvenidaRouteImport } from './routes/bienvenida'
 import { Route as DropRouteImport } from './routes/drop'
 import { Route as ExplorarRouteImport } from './routes/explorar'
 import { Route as InvitadoRouteImport } from './routes/invitado'
+import { Route as LandingRouteImport } from './routes/landing'
 import { Route as MiDropRouteImport } from './routes/mi-drop'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResenasRouteImport } from './routes/resenas'
@@ -64,6 +65,11 @@ const ExplorarRoute = ExplorarRouteImport.update({
 const InvitadoRoute = InvitadoRouteImport.update({
   id: '/invitado',
   path: '/invitado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MiDropRoute = MiDropRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/drop': typeof DropRoute
   '/explorar': typeof ExplorarRoute
   '/invitado': typeof InvitadoRoute
+  '/landing': typeof LandingRoute
   '/mi-drop': typeof MiDropRoute
   '/privacidad': typeof PrivacidadRoute
   '/resenas': typeof ResenasRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/drop': typeof DropRoute
   '/explorar': typeof ExplorarRoute
   '/invitado': typeof InvitadoRoute
+  '/landing': typeof LandingRoute
   '/mi-drop': typeof MiDropRoute
   '/privacidad': typeof PrivacidadRoute
   '/resenas': typeof ResenasRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/drop': typeof DropRoute
   '/explorar': typeof ExplorarRoute
   '/invitado': typeof InvitadoRoute
+  '/landing': typeof LandingRoute
   '/mi-drop': typeof MiDropRoute
   '/privacidad': typeof PrivacidadRoute
   '/resenas': typeof ResenasRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/drop'
     | '/explorar'
     | '/invitado'
+    | '/landing'
     | '/mi-drop'
     | '/privacidad'
     | '/resenas'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/drop'
     | '/explorar'
     | '/invitado'
+    | '/landing'
     | '/mi-drop'
     | '/privacidad'
     | '/resenas'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/drop'
     | '/explorar'
     | '/invitado'
+    | '/landing'
     | '/mi-drop'
     | '/privacidad'
     | '/resenas'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   DropRoute: typeof DropRoute
   ExplorarRoute: typeof ExplorarRoute
   InvitadoRoute: typeof InvitadoRoute
+  LandingRoute: typeof LandingRoute
   MiDropRoute: typeof MiDropRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResenasRoute: typeof ResenasRoute
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/invitado'
       fullPath: '/invitado'
       preLoaderRoute: typeof InvitadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mi-drop': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   DropRoute: DropRoute,
   ExplorarRoute: ExplorarRoute,
   InvitadoRoute: InvitadoRoute,
+  LandingRoute: LandingRoute,
   MiDropRoute: MiDropRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResenasRoute: ResenasRoute,

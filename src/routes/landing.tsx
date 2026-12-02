@@ -82,9 +82,9 @@ const extras: { icon: LucideIcon; title: string; text: string; img: string; alt:
 ];
 
 const plans = [
-  { icon: Sparkles, name: "DROP Free", price: "Gratis", period: "", perks: ["Todos los drops", "Rankings y premios", "Comunidad y reseñas"] },
-  { icon: Crown, name: "DROP+", price: "$2.999", period: "por mes", perks: ["Todo lo de Free", "Acceso anticipado y preventas", "Sin publicidad e insignia DROP+"], featured: true },
-  { icon: Gift, name: "Mystery Box", price: "$24.990", period: "desde, por caja", perks: ["Merch, vinilos y coleccionables", "Armada según lo que escuchás", "Envío a todo el país"] },
+  { icon: Sparkles, name: "DROP Free", perks: ["Todos los drops", "Rankings y premios", "Comunidad y reseñas"] },
+  { icon: Crown, name: "DROP+", perks: ["Todo lo de Free", "Acceso anticipado y preventas", "Sin publicidad e insignia DROP+"], featured: true },
+  { icon: Gift, name: "Mystery Box", perks: ["Merch, vinilos y coleccionables", "Armada según lo que escuchás", "Envío a todo el país"] },
 ];
 
 const faqs = [
@@ -262,7 +262,6 @@ function Landing() {
           {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Recomendado</span>}
           <p.icon className="h-6 w-6 text-primary" />
           <h3 className="mt-4 text-xl font-bold">{p.name}</h3>
-          <p className="mt-3"><span className="font-display text-4xl font-extrabold">{p.price}</span> <span className="text-sm text-muted-foreground">{p.period}</span></p>
           <ul className="mt-6 space-y-2 text-sm">
             {p.perks.map((x) => <li key={x} className="flex gap-2"><span className="text-primary">✓</span>{x}</li>)}
           </ul>

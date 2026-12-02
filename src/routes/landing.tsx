@@ -232,7 +232,7 @@ function Landing() {
             <p className="text-sm font-bold uppercase tracking-wider text-white/80">Para artistas y sellos</p>
             <h2 className="mt-2 text-4xl font-extrabold leading-tight text-white md:text-5xl">Tu lanzamiento, convertido en comunidad</h2>
             <p className="mt-5 text-lg text-white/85">
-              Ustedes ponen el evento. DROP pone el juego que mantiene a los fans activos desde el anuncio hasta el día del lanzamiento, y les dice quiénes son sus fans más fieles.
+              Ustedes ponen el evento. DROP pone el juego que mantiene a los fans activos desde el anuncio hasta el día del lanzamiento, y les muestra quiénes son los fans más fieles de cada artista.
             </p>
             <a href="mailto:?subject=Quiero%20hacer%20un%20drop" className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 font-bold text-[#540A31] transition hover:bg-white/90">
               Armemos un drop <ArrowRight className="h-4 w-4" />
